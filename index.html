@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nuestras citas pendientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --noche: #fff1f5;
+    --noche-2: #ffffff;
+    --nieve: #4a1730;
+    --grana: #d6336c;
+    --vela: #c2255c;
+    --pino: #e8789f;
+    --texto-suave: #8a5a6e;
+    --radio: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Figtree", system-ui, sans-serif;
+    background: var(--noche);
+    color: var(--nieve);
+    line-height: 1.5;
+  }
+  h1, h2, h3, h4 { font-family: "Fraunces", Georgia, serif; font-weight: 700; line-height: 1.1; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--grana); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- pantalla de bienvenida ---------- */
+  #bienvenida {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .nieve { position: absolute; inset: 0; pointer-events: none; }
+  .copo {
+    position: absolute; bottom: -30px;
+    color: var(--grana); line-height: 1;
+    animation: subir linear infinite;
+  }
+  .copo::before { content: "\2665"; }
+  @keyframes subir { to { transform: translateY(-110vh); } }
+  .bienvenida-contenido { position: relative; max-width: 30rem; }
+  .bienvenida-contenido h1 { font-size: clamp(2.6rem, 9vw, 4.2rem); margin-bottom: 1rem; }
+  .bienvenida-contenido h1 em { font-style: italic; font-weight: 500; color: var(--vela); }
+  .bienvenida-contenido p { color: var(--texto-suave); font-size: 1.1rem; margin-bottom: 2rem; }
+
+  .btn-principal {
+    background: var(--grana); color: #fff; border: 0;
+    padding: .85rem 1.7rem; border-radius: 999px;
+    font-weight: 600; font-size: 1.02rem;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .btn-principal:hover { background: #e64980; transform: translateY(-2px); }
+  .btn-texto { background: none; border: 0; color: var(--texto-suave); text-decoration: underline; padding: .3rem; }
+  .btn-texto:hover { color: var(--nieve); }
+
+  /* ---------- pantalla principal: lista a un lado, calendario al otro ---------- */
+  #lista { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  .contenedor { display: grid; gap: 2.5rem; }
+
+  .encabezado { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .encabezado h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+  .progreso { color: var(--vela); font-weight: 600; }
+
+  .barra { height: 6px; background: #ffd6e3; border-radius: 99px; overflow: hidden; margin-bottom: 1.5rem; }
+  .barra > div { height: 100%; width: 0; background: var(--vela); transition: width .4s ease; }
+
+  ul.citas { list-style: none; padding: 0; display: grid; gap: .85rem; margin-bottom: 1.25rem; }
+  .cita {
+    background: var(--noche-2);
+    border-radius: var(--radio);
+    padding: 1rem 1.1rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: .9rem;
+    align-items: start;
+    border-left: 4px solid var(--grana);
+    box-shadow: 0 4px 14px rgba(214,51,108,.10);
+    text-transform: lowercase;
+  }
+  .cita h3 { font-size: 1.25rem; margin-bottom: .25rem; }
+  .cita .detalle { color: var(--texto-suave); font-size: .95rem; }
+  .cita .autor { color: var(--grana); font-weight: 600; }
+  .cita .fecha { color: var(--vela); font-weight: 500; font-size: .95rem; margin-bottom: .2rem; }
+  .check { width: 1.6rem; height: 1.6rem; accent-color: var(--pino); margin-top: .2rem; cursor: pointer; }
+
+  .acciones-cita { display: flex; gap: .15rem; }
+  .btn-icono {
+    background: none; border: 0; color: var(--texto-suave);
+    width: 2.2rem; height: 2.2rem; border-radius: 8px;
+    display: grid; place-items: center; padding: 0;
+  }
+  .btn-icono svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-icono:hover { color: var(--grana); background: #ffe3ec; }
+
+  .vacio { text-align: center; color: var(--texto-suave); padding: 1rem 0 1.5rem; }
+  .bajo-lista { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+
+  /* ---------- calendario (más compacto) ---------- */
+  .calendario { max-width: 24rem; width: 100%; margin-inline: auto; padding-top: 2rem; border-top: 1px solid #f7c5d6; }
+  .calendario h3 { font-size: 1.3rem; margin-bottom: .75rem; }
+  .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; font-size: 1rem; }
+  .cal-flecha { background: var(--noche-2); border: 1px solid #f0b8cc; color: var(--grana); width: 2rem; height: 2rem; border-radius: 50%; font-size: 1.15rem; line-height: 1; }
+  .cal-flecha:hover { background: #ffe3ec; }
+  .cal-semana, .cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: .2rem; }
+  .cal-semana { margin-bottom: .2rem; text-align: center; font-size: .8rem; color: var(--texto-suave); }
+  .dia {
+    aspect-ratio: 1; border: 1px solid transparent; border-radius: 8px;
+    background: var(--noche-2); color: var(--nieve);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: .85rem; padding: 0;
+  }
+  .dia:hover { border-color: #f0b8cc; }
+  .dia.hoy { border-color: var(--grana); }
+  .dia.con-cita { background: #ffd6e3; color: var(--vela); font-weight: 600; }
+  .dia.con-cita::after { content: "\2665"; font-size: .7rem; line-height: 1; color: var(--grana); }
+  .dia.sel { background: var(--grana); color: #fff; }
+  .dia.sel::after { color: #fff; }
+  .detalle-dia { margin-top: 1rem; color: var(--texto-suave); font-size: .95rem; text-transform: lowercase; }
+  .detalle-dia h4 { font-size: 1.1rem; color: var(--nieve); margin-bottom: .5rem; }
+  .recuerdo { background: var(--noche-2); border-left: 4px solid var(--pino); border-radius: var(--radio); padding: .75rem .9rem; margin-bottom: .5rem; display: flex; justify-content: space-between; gap: .75rem; align-items: start; flex-wrap: wrap; }
+  .recuerdo strong { display: block; color: var(--nieve); }
+
+  /* ---------- ventana emergente ---------- */
+  dialog {
+    border: 0; border-radius: 18px; padding: 0;
+    width: calc(100% - 2rem); max-width: 30rem;
+    background: var(--noche-2); color: var(--nieve);
+    box-shadow: 0 20px 60px rgba(74,23,48,.35);
+    margin: auto;
+  }
+  dialog::backdrop { background: rgba(74,23,48,.45); }
+  .modal-form { padding: 1.5rem; max-height: 90vh; overflow-y: auto; }
+  .modal-form h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+  .campos { display: grid; gap: .75rem; grid-template-columns: 1fr 1fr; }
+  .campos .ancho { grid-column: 1 / -1; }
+  label { display: grid; gap: .3rem; font-size: .9rem; color: var(--texto-suave); }
+  input[type="text"], input[type="date"], textarea, select {
+    font: inherit; color: var(--nieve);
+    background: #fff;
+    border: 1px solid #f0b8cc; border-radius: 10px;
+    padding: .7rem .85rem; width: 100%;
+    color-scheme: light;
+  }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  .acciones { display: flex; gap: 1rem; align-items: center; margin-top: 1.1rem; flex-wrap: wrap; }
+
+  /* ---------- pie y música ---------- */
+  .pie { margin-top: 3rem; text-align: center; color: var(--texto-suave); font-size: .95rem; }
+  .pie span { color: var(--grana); }
+  .btn-musica {
+    position: fixed; right: 1rem; bottom: 1rem; z-index: 10;
+    background: var(--noche-2); color: var(--nieve);
+    border: 1px solid #f0b8cc; border-radius: 999px;
+    padding: .55rem 1.1rem; font-weight: 500; font-size: .95rem;
+  }
+  .btn-musica[aria-pressed="true"] { border-color: var(--vela); color: var(--vela); }
+
+  @media (max-width: 520px) {
+    .campos { grid-template-columns: 1fr; }
+    .cita { grid-template-columns: auto 1fr; }
+    .acciones-cita { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .copo { animation: none; }
+    .barra > div, .btn-principal { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- pantalla 1: bienvenida -->
+<section id="bienvenida">
+  <div class="nieve" id="nieve" aria-hidden="true"></div>
+  <div class="bienvenida-contenido">
+    <h1> <em>toño y andy</em></h1>
+    <p>aquí guardaremos todo lo bonito que nos falta por vivir juntos. ready para ver nuestras citas pendientes?</p>
+    <button class="btn-principal" id="btnEntrar">ver nuestras citas pendientes</button>
+  </div>
+</section>
+
+<!-- pantalla 2: lista + calendario -->
+<main id="lista" hidden>
+  <div class="contenedor">
+
+    <section class="col-lista">
+      <div class="encabezado">
+        <h2>nuestras citas pendientes</h2>
+        <span class="progreso" id="progreso"></span>
+      </div>
+      <div class="barra" aria-hidden="true"><div id="barraRelleno"></div></div>
+
+      <ul class="citas" id="citas"></ul>
+      <p class="vacio" id="vacio" hidden></p>
+
+      <div class="bajo-lista">
+        <button type="button" class="btn-principal" id="btnAbrirModal">+ agregar una cita</button>
+        <button type="button" class="btn-texto" id="btnReiniciar">restaurar citas originales</button>
+      </div>
+    </section>
+
+    <aside class="calendario" aria-labelledby="tituloCal">
+      <h3 id="tituloCal">nuestro calendario de recuerdos</h3>
+      <div class="cal-nav">
+        <button type="button" class="cal-flecha" id="mesAnterior" aria-label="mes anterior">&lsaquo;</button>
+        <strong id="mesActual"></strong>
+        <button type="button" class="cal-flecha" id="mesSiguiente" aria-label="mes siguiente">&rsaquo;</button>
+      </div>
+      <div class="cal-semana" aria-hidden="true"><span>d</span><span>l</span><span>m</span><span>m</span><span>j</span><span>v</span><span>s</span></div>
+      <div class="cal-dias" id="diasCalendario"></div>
+      <div class="detalle-dia" id="detalleDia" aria-live="polite"></div>
+    </aside>
+
+  </div>
+
+  <footer class="pie">con amor, andrea maruz <span aria-hidden="true">&#9829;</span><br>todos los derechos reservados</footer>
+</main>
+
+<!-- ventana emergente: agregar / editar cita -->
+<dialog id="modal" aria-labelledby="tituloForm">
+  <form class="modal-form" id="formulario">
+    <h3 id="tituloForm">agregar una cita</h3>
+    <div class="campos">
+      <label class="ancho">nombre de la cita
+        <input type="text" id="titulo" required maxlength="80" placeholder="ej. ver una película navideña">
+      </label>
+      <label class="ancho">idea de
+        <select id="autor" required>
+          <option value="" disabled selected>elige…</option>
+          <option value="andy">andy</option>
+          <option value="toño">toño</option>
+        </select>
+      </label>
+      <label>fecha (opcional)
+        <input type="date" id="fecha">
+      </label>
+      <label>lugar (opcional)
+        <input type="text" id="lugar" maxlength="60" placeholder="ej. casa, zócalo">
+      </label>
+      <label class="ancho">notas (opcional)
+        <textarea id="notas" maxlength="300" placeholder="qué llevar, a qué hora, ideas…"></textarea>
+      </label>
+    </div>
+    <div class="acciones">
+      <button type="submit" class="btn-principal" id="btnGuardar">agregar cita</button>
+      <button type="button" class="btn-texto" id="btnCancelar">cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<button type="button" class="btn-musica" id="btnMusica" aria-pressed="false">música: apagada</button>
+
+<script>
+(() => {
+  const CLAVE = "citas-navidad-v1";
+
+  // citas iniciales (se usan la primera vez que se abre la página)
+  const INICIALES = [
+    { titulo: "hacer casitas de jengibre", autor: "andy", fecha: "", lugar: "en casa", notas: "galletas, betún y dulces para decorar.", hecha: false },
+    { titulo: "ver el árbol navideño en el zócalo", autor: "andy", fecha: "", lugar: "zócalo, cdmx", notas: "ir a la ciudad de méxico a ver el árbol.", hecha: false },
+    { titulo: "pasar un día completo juntos", autor: "andy", fecha: "", lugar: "", notas: "desayunar rico y estar todo el día juntos, sin prisas.", hecha: false },
+    { titulo: "ir a una posada", autor: "andy", fecha: "", lugar: "", notas: "con piñata, villancicos y ponche.", hecha: false },
+    { titulo: "tomar ponche y pasear entre los adornos", autor: "andy", fecha: "", lugar: "zócalo, cdmx", notas: "ver los adornos y caminar con un ponche caliente.", hecha: false }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const ul = $("citas");
+  const modal = $("modal");
+
+  // ---------- almacenamiento (localStorage) ----------
+  function cargar() {
+    try {
+      const guardado = localStorage.getItem(CLAVE);
+      if (guardado) return JSON.parse(guardado);
+    } catch (e) { /* localStorage no disponible o dañado */ }
+    return INICIALES.map(conId);
+  }
+  function guardar() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(citas)); } catch (e) {}
+  }
+  function conId(c) {
+    return { ...c, id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()) };
+  }
+
+  let citas = cargar();
+
+  // ---------- fechas ----------
+  const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function hoyISO() { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function fechaDeISO(iso) { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d); }
+  function formatearFecha(iso) {
+    return fechaDeISO(iso).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+
+  // citas anteriores: sin autor -> andy; autores en minúsculas; cumplidas sin día -> su fecha u hoy
+  citas.forEach((c) => {
+    if (c.hecha && !c.fechaCumplida) c.fechaCumplida = c.fecha || hoyISO();
+    c.autor = c.autor ? String(c.autor).toLowerCase() : "andy";
+  });
+  guardar();
+
+  let vista = { a: new Date().getFullYear(), m: new Date().getMonth() };
+  let seleccion = null;
+  let editandoId = null;
+
+  const ICONO_LAPIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const ICONO_BASURA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+
+  // ---------- lista de pendientes ----------
+  function pintar() {
+    ul.innerHTML = "";
+    const pendientes = citas.filter((c) => !c.hecha);
+    // primero las que tienen fecha (ordenadas), luego las demás
+    const orden = [...pendientes].sort((a, b) => {
+      if (a.fecha && b.fecha) return a.fecha.localeCompare(b.fecha);
+      if (a.fecha) return -1;
+      if (b.fecha) return 1;
+      return 0;
+    });
+
+    orden.forEach((c) => {
+      const li = document.createElement("li");
+      li.className = "cita";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "check";
+      check.setAttribute("aria-label", "marcar como cumplida: " + c.titulo);
+      check.addEventListener("change", () => {
+        c.hecha = true;
+        c.fechaCumplida = c.fecha || hoyISO();   // el día de la cita, o hoy si no tenía fecha
+        const f = fechaDeISO(c.fechaCumplida);
+        vista = { a: f.getFullYear(), m: f.getMonth() };
+        seleccion = c.fechaCumplida;
+        guardar(); pintar();
+      });
+
+      const cuerpo = document.createElement("div");
+      if (c.fecha) {
+        const f = document.createElement("p");
+        f.className = "fecha";
+        f.textContent = formatearFecha(c.fecha);
+        cuerpo.appendChild(f);
+      }
+      const h = document.createElement("h3");
+      h.textContent = c.titulo;
+      cuerpo.appendChild(h);
+      const partes = [c.lugar, c.notas].filter(Boolean).join(" — ");
+      if (partes) {
+        const p = document.createElement("p");
+        p.className = "detalle";
+        p.textContent = partes;
+        cuerpo.appendChild(p);
+      }
+      if (c.autor) {
+        const q = document.createElement("p");
+        q.className = "detalle";
+        q.append("idea de ");
+        const nombre = document.createElement("span");
+        nombre.className = "autor";
+        nombre.textContent = c.autor;
+        q.appendChild(nombre);
+        cuerpo.appendChild(q);
+      }
+
+      const editar = document.createElement("button");
+      editar.type = "button";
+      editar.className = "btn-icono";
+      editar.innerHTML = ICONO_LAPIZ;
+      editar.title = "editar";
+      editar.setAttribute("aria-label", "editar cita: " + c.titulo);
+      editar.addEventListener("click", () => abrirModal(c));
+
+      const borrar = document.createElement("button");
+      borrar.type = "button";
+      borrar.className = "btn-icono";
+      borrar.innerHTML = ICONO_BASURA;
+      borrar.title = "quitar";
+      borrar.setAttribute("aria-label", "quitar cita: " + c.titulo);
+      borrar.addEventListener("click", () => {
+        citas = citas.filter((x) => x.id !== c.id);
+        guardar(); pintar();
+      });
+
+      const acciones = document.createElement("div");
+      acciones.className = "acciones-cita";
+      acciones.append(editar, borrar);
+
+      li.append(check, cuerpo, acciones);
+      ul.appendChild(li);
+    });
+
+    // la barra cuenta pendientes + cumplidas, así que no baja cuando pasan al calendario
+    const hechas = citas.filter((c) => c.hecha).length;
+    $("progreso").textContent = citas.length ? hechas + " de " + citas.length + " cumplidas" : "";
+    $("barraRelleno").style.width = citas.length ? (hechas / citas.length * 100) + "%" : "0";
+    const vacio = $("vacio");
+    vacio.hidden = pendientes.length > 0;
+    vacio.textContent = citas.length ? "¡cumplimos todas! agrega más con el botón de abajo." : "aún no hay citas pendientes. agrega la primera con el botón de abajo.";
+
+    pintarCalendario();
+  }
+
+  // ---------- calendario de recuerdos ----------
+  function pintarCalendario() {
+    $("mesActual").textContent = MESES[vista.m] + " " + vista.a;
+    const cont = $("diasCalendario");
+    cont.innerHTML = "";
+
+    const porDia = {};
+    citas.filter((c) => c.hecha && c.fechaCumplida).forEach((c) => {
+      (porDia[c.fechaCumplida] = porDia[c.fechaCumplida] || []).push(c);
+    });
+
+    const vacios = new Date(vista.a, vista.m, 1).getDay();
+    const total = new Date(vista.a, vista.m + 1, 0).getDate();
+    for (let i = 0; i < vacios; i++) cont.appendChild(document.createElement("span"));
+
+    const hoy = hoyISO();
+    for (let d = 1; d <= total; d++) {
+      const iso = vista.a + "-" + pad(vista.m + 1) + "-" + pad(d);
+      const lista = porDia[iso];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "dia" + (lista ? " con-cita" : "") + (iso === hoy ? " hoy" : "") + (iso === seleccion ? " sel" : "");
+      b.textContent = d;
+      b.setAttribute("aria-label", formatearFecha(iso) + (lista ? ": " + lista.length + " cita(s) cumplida(s)" : ""));
+      b.addEventListener("click", () => { seleccion = iso; pintarCalendario(); });
+      cont.appendChild(b);
+    }
+
+    const det = $("detalleDia");
+    det.innerHTML = "";
+    if (!seleccion) {
+      det.textContent = "toca un día con corazón para ver lo que hicimos.";
+      return;
+    }
+    const h = document.createElement("h4");
+    h.textContent = formatearFecha(seleccion);
+    det.appendChild(h);
+    const delDia = porDia[seleccion] || [];
+    if (!delDia.length) {
+      const p = document.createElement("p");
+      p.textContent = "ese día no hay citas cumplidas.";
+      det.appendChild(p);
+    }
+    delDia.forEach((c) => {
+      const caja = document.createElement("div");
+      caja.className = "recuerdo";
+      const txt = document.createElement("div");
+      const t = document.createElement("strong");
+      t.textContent = c.titulo;
+      txt.appendChild(t);
+      const extra = [c.lugar, c.notas].filter(Boolean).join(" — ");
+      if (extra) { const sm = document.createElement("small"); sm.textContent = extra; txt.appendChild(sm); }
+      const volver = document.createElement("button");
+      volver.type = "button";
+      volver.className = "btn-texto";
+      volver.textContent = "volver a pendientes";
+      volver.addEventListener("click", () => {
+        c.hecha = false;
+        delete c.fechaCumplida;
+        guardar(); pintar();
+      });
+      caja.append(txt, volver);
+      det.appendChild(caja);
+    });
+  }
+
+  function cambiarMes(delta) {
+    let m = vista.m + delta, a = vista.a;
+    if (m < 0) { m = 11; a--; }
+    if (m > 11) { m = 0; a++; }
+    vista = { a, m };
+    pintarCalendario();
+  }
+  $("mesAnterior").addEventListener("click", () => cambiarMes(-1));
+  $("mesSiguiente").addEventListener("click", () => cambiarMes(1));
+
+  // ---------- ventana emergente (agregar / editar) ----------
+  function abrirModal(c) {
+    $("formulario").reset();
+    if (c) {
+      editandoId = c.id;
+      $("titulo").value = c.titulo;
+      $("autor").value = c.autor || "";
+      $("fecha").value = c.fecha || "";
+      $("lugar").value = c.lugar || "";
+      $("notas").value = c.notas || "";
+      $("tituloForm").textContent = "editar cita";
+      $("btnGuardar").textContent = "guardar cambios";
+    } else {
+      editandoId = null;
+      $("tituloForm").textContent = "agregar una cita";
+      $("btnGuardar").textContent = "agregar cita";
+    }
+    modal.showModal();
+    $("titulo").focus();
+  }
+
+  $("btnAbrirModal").addEventListener("click", () => abrirModal(null));
+  $("btnCancelar").addEventListener("click", () => modal.close());
+  // clic fuera de la ventana (en el fondo oscuro) la cierra
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+  modal.addEventListener("close", () => { editandoId = null; $("formulario").reset(); });
+
+  $("formulario").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const titulo = $("titulo").value.trim();
+    if (!titulo) return;
+    const datos = {
+      titulo,
+      autor: $("autor").value,
+      fecha: $("fecha").value,
+      lugar: $("lugar").value.trim(),
+      notas: $("notas").value.trim()
+    };
+    const existente = editandoId && citas.find((x) => x.id === editandoId);
+    if (existente) {
+      Object.assign(existente, datos);
+    } else {
+      citas.push(conId({ ...datos, hecha: false }));
+    }
+    guardar(); pintar();
+    modal.close();
+  });
+
+  $("btnReiniciar").addEventListener("click", () => {
+    if (confirm("¿restaurar las citas originales? se borrarán los cambios.")) {
+      citas = INICIALES.map(conId);
+      seleccion = null;
+      guardar(); pintar();
+    }
+  });
+
+  $("btnEntrar").addEventListener("click", () => {
+    $("bienvenida").hidden = true;
+    $("lista").hidden = false;
+    window.scrollTo(0, 0);
+    pintar();
+  });
+
+  // ---------- música ----------
+  // opcional: si tienes un mp3 navideño libre de derechos, ponlo junto a este
+  // archivo y escribe aquí su nombre, por ejemplo "villancicos.mp3".
+  // si lo dejas vacío, suena una cajita de música con villancicos tradicionales.
+  const ARCHIVO_MP3 = "";
+  const CLAVE_MUSICA = "citas-navidad-musica";
+
+  // formato: "NOTA:duración" (en tiempos). "R" es silencio.
+  const aNotas = (s) => s.trim().split(/\s+/).map((x) => { const [n, d] = x.split(":"); return [n, Number(d)]; });
+  const CANCIONES = [
+    { // jingle bells (dominio público)
+      beat: 0.34,
+      notas: aNotas(`E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4
+        F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2
+        E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4
+        F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4 R:2`)
+    },
+    { // noche de paz (dominio público)
+      beat: 0.62,
+      notas: aNotas(`G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3
+        D5:2 D5:1 B4:3 C5:2 C5:1 G4:3
+        A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3
+        A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3
+        D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3
+        C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:3 R:3`)
+    }
+  ];
+
+  const SEMITONO = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const frecuencia = (nota) => {
+    const m = nota.match(/^([A-G])(#?)(\d)$/);
+    const semis = SEMITONO[m[1]] + (m[2] ? 1 : 0) + (Number(m[3]) - 4) * 12 - 9; // distancia a la4
+    return 440 * Math.pow(2, semis / 12);
+  };
+
+  let ctx = null, master = null, sonando = false, timer = null, idx = 0, cancion = 0, audioEl = null;
+
+  function tocarNota(nota, seg) {
+    const t = ctx.currentTime;
+    const dur = Math.max(seg * 1.6, 0.7);
+    [[1, 0.18], [2, 0.06], [3, 0.02]].forEach(([mult, vol]) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = frecuencia(nota) * mult;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g).connect(master);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+    });
+  }
+
+  function siguienteNota() {
+    if (!sonando) return;
+    const c = CANCIONES[cancion];
+    if (idx >= c.notas.length) {
+      idx = 0;
+      cancion = (cancion + 1) % CANCIONES.length;
+      timer = setTimeout(siguienteNota, 1500);
+      return;
+    }
+    const [nota, tiempos] = c.notas[idx++];
+    const seg = tiempos * c.beat;
+    if (nota !== "R") tocarNota(nota, seg);
+    timer = setTimeout(siguienteNota, seg * 1000);
+  }
+
+  const btnMusica = $("btnMusica");
+  function pintarBotonMusica() {
+    btnMusica.setAttribute("aria-pressed", String(sonando));
+    btnMusica.textContent = sonando ? "música: encendida" : "música: apagada";
+  }
+
+  function iniciarMusica() {
+    if (sonando) return;
+    try {
+      if (ARCHIVO_MP3) {
+        audioEl = audioEl || Object.assign(new Audio(ARCHIVO_MP3), { loop: true, volume: 0.5 });
+        audioEl.play();
+      } else {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); }
+        ctx.resume();
+        sonando = true;
+        siguienteNota();
+      }
+      sonando = true;
+    } catch (e) { sonando = false; }
+    pintarBotonMusica();
+  }
+
+  function detenerMusica() {
+    sonando = false;
+    clearTimeout(timer);
+    if (audioEl) audioEl.pause();
+    pintarBotonMusica();
+  }
+
+  btnMusica.addEventListener("click", () => {
+    if (sonando) { detenerMusica(); guardarPrefMusica("off"); }
+    else { iniciarMusica(); guardarPrefMusica("on"); }
+  });
+  function guardarPrefMusica(v) { try { localStorage.setItem(CLAVE_MUSICA, v); } catch (e) {} }
+  function prefMusica() { try { return localStorage.getItem(CLAVE_MUSICA); } catch (e) { return null; } }
+
+  // los navegadores solo dejan sonar audio tras un clic: arranca al entrar
+  $("btnEntrar").addEventListener("click", () => {
+    if (prefMusica() !== "off") iniciarMusica();
+  });
+  pintarBotonMusica();
+
+  // ---------- corazones de la bienvenida ----------
+  const nieve = $("nieve");
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement("span");
+    s.className = "copo";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.animationDuration = 6 + Math.random() * 8 + "s";
+    s.style.animationDelay = -Math.random() * 10 + "s";
+    s.style.opacity = 0.2 + Math.random() * 0.5;
+    s.style.fontSize = 10 + Math.random() * 22 + "px";
+    nieve.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
